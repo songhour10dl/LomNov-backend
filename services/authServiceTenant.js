@@ -35,7 +35,7 @@ const register = async (
     }
   }
 
-  const validRoles = ["RENTER", "LANDLORD"];
+  const validRoles = ["TENANT", "LANDLORD"];
 
   if (!validRoles.includes(role)) {
     throw new Error("Invalid role");
