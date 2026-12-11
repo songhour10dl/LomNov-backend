@@ -7,8 +7,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 enum Role {
-  RENTER
-  LANDLORD
+  USER
+  LESSOR
   ADMIN
 }
 model User {
@@ -18,7 +18,7 @@ model User {
   password  String
 
   dateOfBirth DateTime?
-  role        Role @default(RENTER) //fallback to renter if backend fail 
+  role        Role @default(USER) //fallback to renter if backend fail 
 
   otpCode    String?
   otpExpires DateTime?
@@ -30,7 +30,7 @@ model Lessor {
   password  String
 
   dateOfBirth DateTime?
-  role        Role @default(LANDLORD) //fallback to renter if backend fail 
+  role        Role @default(LESSOR) //fallback to renter if backend fail 
 
   otpCode    String?
   otpExpires DateTime?

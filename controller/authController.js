@@ -55,7 +55,7 @@ const registerLessor = async (req, res) => {
         dateOfBirth: parsedDate, // ✅ Fixed duplicate property overwrite
         otpCode,
         otpExpires,
-        role: "LANDLORD",
+        role: "LESSOR",
       },
       create: {
         email,
@@ -64,7 +64,7 @@ const registerLessor = async (req, res) => {
         dateOfBirth: parsedDate, // ✅ Fixed duplicate property overwrite
         otpCode,
         otpExpires,
-        role: "LANDLORD",
+        role: "LESSOR",
       },
     });
 
@@ -119,7 +119,7 @@ const registerUser = async (req, res) => {
         dateOfBirth: parsedDate, // ✅ Fixed duplicate property overwrite
         otpCode,
         otpExpires,
-        role: "LANDLORD",
+        role: "RENTER",
       },
       create: {
         email,
@@ -128,7 +128,7 @@ const registerUser = async (req, res) => {
         dateOfBirth: parsedDate, // ✅ Fixed duplicate property overwrite
         otpCode,
         otpExpires,
-        role: "LANDLORD",
+        role: "RENTER",
       },
     });
 
@@ -163,7 +163,7 @@ const verifyRegisterLessor = async (req, res) => {
     if (user.otpCode !== code)
       return res.status(400).json("Invalid verification code.");
     if (new Date() > user.otpExpires)
-      return res.status().json("Verification code has expired.");
+      return res.status(400).json("Verification code has expired.");
 
     // Success! Clear out the OTP fields so they can't be reused
     const activeLessor = await prisma.lessor.update({
@@ -220,7 +220,7 @@ const verifyRegister = async (req, res) => {
 
     // Generate the official JWT authentication session token
     const token = jwt.sign(
-      { userId: activeUser.id, email: activeUser.email },
+      { userId: activeUser.id, email: activeUser.email, role: activeUser.role },
       process.env.JWT_SECRET,
       { expiresIn: "7d" },
     );
@@ -258,9 +258,9 @@ const login = async (req, res) => {
 
     // 2. Find the user based on whether email or phone was submitted
     if (normalizedEmail) {
-      user = await Lessor.findUserByEmail(normalizedEmail);
+      user = await User.findUserByEmail(normalizedEmail);
     } else if (normalizedPhone) {
-      user = await Lessor.findUserByPhone(normalizedPhone);
+      user = await User.findUserByPhone(normalizedPhone);
     }
 
     if (!user) {
